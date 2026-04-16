@@ -1,0 +1,170 @@
+<Window x:Class="MessagePopupTool.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="消息弹窗工具" Height="520" Width="820"
+        WindowStartupLocation="CenterScreen"
+        Loaded="Window_Loaded">
+  <Grid Margin="10">
+    <TabControl>
+      <TabItem Header="发送（A 电脑）">
+        <Grid Margin="10">
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+          </Grid.RowDefinitions>
+
+          <GroupBox Header="接收端（直播间）最多 4 个" Margin="0,0,0,10">
+            <Grid Margin="10">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="160"/>
+                <ColumnDefinition Width="200"/>
+                <ColumnDefinition Width="90"/>
+                <ColumnDefinition Width="*"/>
+              </Grid.ColumnDefinitions>
+              <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+              </Grid.RowDefinitions>
+
+              <TextBlock Grid.Row="0" Grid.Column="0" Text="发送" Margin="0,0,10,6"/>
+              <TextBlock Grid.Row="0" Grid.Column="1" Text="名称" Margin="0,0,10,6"/>
+              <TextBlock Grid.Row="0" Grid.Column="2" Text="IP" Margin="0,0,10,6"/>
+              <TextBlock Grid.Row="0" Grid.Column="3" Text="端口" Margin="0,0,10,6"/>
+
+              <CheckBox x:Name="Ep1Enabled" Grid.Row="1" Grid.Column="0" VerticalAlignment="Center"/>
+              <TextBox x:Name="Ep1Name" Grid.Row="1" Grid.Column="1" Margin="0,0,10,6"/>
+              <TextBox x:Name="Ep1Ip" Grid.Row="1" Grid.Column="2" Margin="0,0,10,6"/>
+              <TextBox x:Name="Ep1Port" Grid.Row="1" Grid.Column="3" Margin="0,0,10,6"/>
+
+              <CheckBox x:Name="Ep2Enabled" Grid.Row="2" Grid.Column="0" VerticalAlignment="Center"/>
+              <TextBox x:Name="Ep2Name" Grid.Row="2" Grid.Column="1" Margin="0,0,10,6"/>
+              <TextBox x:Name="Ep2Ip" Grid.Row="2" Grid.Column="2" Margin="0,0,10,6"/>
+              <TextBox x:Name="Ep2Port" Grid.Row="2" Grid.Column="3" Margin="0,0,10,6"/>
+
+              <CheckBox x:Name="Ep3Enabled" Grid.Row="3" Grid.Column="0" VerticalAlignment="Center"/>
+              <TextBox x:Name="Ep3Name" Grid.Row="3" Grid.Column="1" Margin="0,0,10,6"/>
+              <TextBox x:Name="Ep3Ip" Grid.Row="3" Grid.Column="2" Margin="0,0,10,6"/>
+              <TextBox x:Name="Ep3Port" Grid.Row="3" Grid.Column="3" Margin="0,0,10,6"/>
+
+              <CheckBox x:Name="Ep4Enabled" Grid.Row="4" Grid.Column="0" VerticalAlignment="Center"/>
+              <TextBox x:Name="Ep4Name" Grid.Row="4" Grid.Column="1" Margin="0,0,10,0"/>
+              <TextBox x:Name="Ep4Ip" Grid.Row="4" Grid.Column="2" Margin="0,0,10,0"/>
+              <TextBox x:Name="Ep4Port" Grid.Row="4" Grid.Column="3" Margin="0,0,10,0"/>
+
+              <StackPanel Grid.Row="0" Grid.Column="4" Grid.RowSpan="5" HorizontalAlignment="Right">
+                <Button x:Name="SelectAllButton" Content="全选" Width="90" Height="30" Margin="0,0,0,8"
+                        Click="SelectAllButton_Click"/>
+                <Button x:Name="SelectNoneButton" Content="全不选" Width="90" Height="30"
+                        Click="SelectNoneButton_Click"/>
+              </StackPanel>
+            </Grid>
+          </GroupBox>
+
+          <TextBlock Grid.Row="1" Text="消息内容（支持换行）：" Margin="0,0,0,6"/>
+          <TextBox Grid.Row="2" x:Name="MessageTextBox"
+                   TextWrapping="Wrap"
+                   VerticalScrollBarVisibility="Auto"
+                   AcceptsReturn="True"/>
+
+          <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
+            <Button x:Name="SendButton" Content="发送" Width="90" Height="32" Click="SendButton_Click"/>
+          </StackPanel>
+        </Grid>
+      </TabItem>
+
+      <TabItem Header="接收（B 电脑）">
+        <Grid Margin="10">
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+          </Grid.RowDefinitions>
+
+          <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+            <TextBlock Text="监听端口：" VerticalAlignment="Center" Margin="0,0,6,0"/>
+            <TextBox x:Name="ListenPortTextBox" Width="70" Text="5000"/>
+            <Button x:Name="StartListenButton" Content="启动接收" Width="110" Height="30" Margin="12,0,0,0"
+                    Click="StartListenButton_Click"/>
+            <TextBlock x:Name="StatusTextBlock" Text="未启动" VerticalAlignment="Center" Margin="12,0,0,0"/>
+          </StackPanel>
+
+          <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="2*"/>
+              <ColumnDefinition Width="3*"/>
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" Background="#FFF6F7F9" BorderBrush="#FFE0E0E0" BorderThickness="1" CornerRadius="6" Padding="10" Margin="0,0,10,0">
+              <TextBlock TextWrapping="Wrap">
+                <Run Text="用法："/><LineBreak/>
+                <Run Text="1）在 B 电脑启动接收。"/><LineBreak/>
+                <Run Text="2）在 A 电脑勾选要发送的直播间（可多选）并发送。"/><LineBreak/>
+                <Run Text="3）B 电脑会置顶弹出消息，显示设定秒数后自动消失。"/>
+              </TextBlock>
+            </Border>
+
+            <GroupBox Grid.Column="1" Header="显示设置（本机接收端）">
+              <Grid Margin="10">
+                <Grid.RowDefinitions>
+                  <RowDefinition Height="Auto"/>
+                  <RowDefinition Height="Auto"/>
+                  <RowDefinition Height="Auto"/>
+                  <RowDefinition Height="Auto"/>
+                  <RowDefinition Height="Auto"/>
+                  <RowDefinition Height="Auto"/>
+                  <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="Auto"/>
+                  <ColumnDefinition Width="*"/>
+                  <ColumnDefinition Width="70"/>
+                </Grid.ColumnDefinitions>
+
+                <TextBlock Grid.Row="0" Grid.Column="0" Text="字体大小" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                <Slider Grid.Row="0" Grid.Column="1" x:Name="FontSizeSlider" Minimum="12" Maximum="60" ValueChanged="Appearance_ValueChanged"/>
+                <TextBlock Grid.Row="0" Grid.Column="2" x:Name="FontSizeValue" VerticalAlignment="Center" HorizontalAlignment="Right"/>
+
+                <TextBlock Grid.Row="1" Grid.Column="0" Text="背景透明度" VerticalAlignment="Center" Margin="0,8,10,0"/>
+                <Slider Grid.Row="1" Grid.Column="1" x:Name="BgOpacitySlider" Minimum="0.1" Maximum="1" ValueChanged="Appearance_ValueChanged" Margin="0,8,0,0"/>
+                <TextBlock Grid.Row="1" Grid.Column="2" x:Name="BgOpacityValue" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,8,0,0"/>
+
+                <TextBlock Grid.Row="2" Grid.Column="0" Text="文字透明度" VerticalAlignment="Center" Margin="0,8,10,0"/>
+                <Slider Grid.Row="2" Grid.Column="1" x:Name="TextOpacitySlider" Minimum="0.1" Maximum="1" ValueChanged="Appearance_ValueChanged" Margin="0,8,0,0"/>
+                <TextBlock Grid.Row="2" Grid.Column="2" x:Name="TextOpacityValue" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,8,0,0"/>
+
+                <TextBlock Grid.Row="3" Grid.Column="0" Text="显示秒数" VerticalAlignment="Center" Margin="0,8,10,0"/>
+                <Slider Grid.Row="3" Grid.Column="1" x:Name="DurationSlider" Minimum="1" Maximum="20" ValueChanged="Appearance_ValueChanged" Margin="0,8,0,0"/>
+                <TextBlock Grid.Row="3" Grid.Column="2" x:Name="DurationValue" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,8,0,0"/>
+
+                <TextBlock Grid.Row="4" Grid.Column="0" Text="宽度" VerticalAlignment="Center" Margin="0,8,10,0"/>
+                <Slider Grid.Row="4" Grid.Column="1" x:Name="WidthSlider" Minimum="280" Maximum="1200" ValueChanged="Appearance_ValueChanged" Margin="0,8,0,0"/>
+                <TextBlock Grid.Row="4" Grid.Column="2" x:Name="WidthValue" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,8,0,0"/>
+
+                <TextBlock Grid.Row="5" Grid.Column="0" Text="高度" VerticalAlignment="Center" Margin="0,8,10,0"/>
+                <Slider Grid.Row="5" Grid.Column="1" x:Name="HeightSlider" Minimum="60" Maximum="400" ValueChanged="Appearance_ValueChanged" Margin="0,8,0,0"/>
+                <TextBlock Grid.Row="5" Grid.Column="2" x:Name="HeightValue" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,8,0,0"/>
+
+                <StackPanel Grid.Row="6" Grid.ColumnSpan="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
+                  <TextBlock Text="位置：" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                  <ComboBox x:Name="PositionCombo" Width="120" SelectionChanged="Appearance_ValueChanged">
+                    <ComboBoxItem Content="右下角" Tag="BottomRight"/>
+                    <ComboBoxItem Content="顶部居中" Tag="TopCenter"/>
+                  </ComboBox>
+                  <Button x:Name="PreviewButton" Content="预览" Width="90" Height="30" Margin="12,0,0,0"
+                          Click="PreviewButton_Click"/>
+                </StackPanel>
+              </Grid>
+            </GroupBox>
+          </Grid>
+        </Grid>
+      </TabItem>
+    </TabControl>
+  </Grid>
+</Window>
+
