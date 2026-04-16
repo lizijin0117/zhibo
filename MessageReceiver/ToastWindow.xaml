@@ -11,11 +11,21 @@
         ShowActivated="False"
         WindowStartupLocation="Manual">
   <Border x:Name="RootBorder" CornerRadius="10" Background="#D9000000" Padding="14">
-    <TextBlock x:Name="MessageTextBlock"
-               Foreground="White"
-               FontSize="24"
-               TextWrapping="Wrap"
-               MaxWidth="900"
-               VerticalAlignment="Center"/>
+    <StackPanel>
+      <TextBlock x:Name="SourceTextBlock"
+                 Foreground="White"
+                 FontSize="14"
+                 FontWeight="SemiBold"
+                 Margin="0,0,0,6"
+                 TextAlignment="Center"
+                 Visibility="Collapsed"/>
+      <TextBlock x:Name="MessageTextBlock"
+                 Foreground="White"
+                 FontSize="24"
+                 TextWrapping="Wrap"
+                 MaxWidth="900"
+                 TextAlignment="Center"
+                 VerticalAlignment="Center"/>
+    </StackPanel>
   </Border>
 </Window>

@@ -12,12 +12,34 @@ namespace MessageSender
     public partial class MainWindow : Window
     {
         private const int DiscoveryPort = 47001;
+        private const string MessageHeader = "[MPT1]";
         private readonly ObservableCollection<ReceiverInfo> _receivers = new ObservableCollection<ReceiverInfo>();
 
         public MainWindow()
         {
             InitializeComponent();
             ReceiversGrid.ItemsSource = _receivers;
+            Loaded += MainWindow_Loaded;
+            SenderNameTextBox.LostFocus += SenderNameTextBox_LostFocus;
+        }
+
+        private void MainWindow_Loaded(object sender, RoutedEventArgs e)
+        {
+            SettingsStore.Load();
+            SenderNameTextBox.Text = SettingsStore.Current.DeviceName;
+        }
+
+        private void SenderNameTextBox_LostFocus(object sender, RoutedEventArgs e)
+        {
+            SettingsStore.Current.DeviceName = GetSenderName();
+            SettingsStore.Save();
+        }
+
+        private string GetSenderName()
+        {
+            var name = (SenderNameTextBox.Text ?? string.Empty).Trim();
+            if (string.IsNullOrWhiteSpace(name)) name = Environment.MachineName;
+            return name.Replace("\r", " ").Replace("\n", " ");
         }
 
         private async void DiscoverButton_Click(object sender, RoutedEventArgs e)
@@ -110,6 +132,11 @@ namespace MessageSender
                 return;
             }
 
+            var senderName = GetSenderName();
+            SettingsStore.Current.DeviceName = senderName;
+            SettingsStore.Save();
+            var payload = BuildPayload(senderName, msg);
+
             var selected = new Collection<ReceiverInfo>();
             foreach (var r in _receivers)
             {
@@ -127,7 +154,7 @@ namespace MessageSender
             {
                 foreach (var r in selected)
                 {
-                    await SendToReceiverAsync(r, msg);
+                    await SendToReceiverAsync(r, payload);
                 }
                 StatusTextBlock.Text = $"发送成功：{selected.Count} 台";
             }
@@ -154,6 +181,15 @@ namespace MessageSender
                     writer.Flush();
                 }
             }
+        }
+
+        private static string BuildPayload(string senderName, string message)
+        {
+            // Message protocol v1:
+            // [MPT1]\n
+            // senderName\n
+            // message-body...
+            return MessageHeader + "\n" + senderName + "\n" + message;
         }
     }
 }

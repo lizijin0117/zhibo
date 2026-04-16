@@ -14,9 +14,11 @@ namespace MessageReceiver
     public partial class MainWindow : Window
     {
         private const int DiscoveryPort = 47001;
+        private const string MessageHeader = "[MPT1]";
         private UdpClient _discoveryServer;
         private TcpListener _listener;
         private bool _running;
+        private bool _isInitializing;
 
         public MainWindow()
         {
@@ -25,6 +27,7 @@ namespace MessageReceiver
 
         private void Window_Loaded(object sender, RoutedEventArgs e)
         {
+            _isInitializing = true;
             SettingsStore.Load();
             var s = SettingsStore.Current;
             DeviceNameTextBox.Text = s.DeviceName;
@@ -37,12 +40,12 @@ namespace MessageReceiver
             UpdateBgColorPreview(s.BackgroundColorHex);
             UpdateTextColorPreview(s.TextColorHex);
             UpdateLabels();
+            _isInitializing = false;
         }
 
         private void StyleChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
         {
             if (!IsLoaded) return;
-            SaveStyle();
             UpdateLabels();
         }
 
@@ -54,25 +57,28 @@ namespace MessageReceiver
             DurationValue.Text = $"{DurationSlider.Value:0}";
         }
 
-        private void SaveStyle()
+        private void SaveStyle(bool persist = true)
         {
+            if (_isInitializing) return;
             var s = SettingsStore.Current;
             s.DeviceName = DeviceNameTextBox.Text?.Trim() ?? "";
             s.FontSize = FontSlider.Value;
             s.BackgroundOpacity = BgSlider.Value;
             s.TextOpacity = TextSlider.Value;
             s.DurationSeconds = (int)Math.Round(DurationSlider.Value);
-            s.Position = (ToastPosition)PositionComboBox.SelectedIndex;
+            if (PositionComboBox.SelectedIndex >= 0)
+            {
+                s.Position = (ToastPosition)PositionComboBox.SelectedIndex;
+            }
             s.BackgroundColorHex = NormalizeHexColor(s.BackgroundColorHex);
             s.TextColorHex = NormalizeHexColor(s.TextColorHex);
             if (int.TryParse(PortTextBox.Text, out var port) && port > 0 && port <= 65535) s.TcpPort = port;
-            SettingsStore.Save();
+            if (persist) SettingsStore.Save();
         }
 
         private void PositionChanged(object sender, SelectionChangedEventArgs e)
         {
             if (!IsLoaded) return;
-            SaveStyle();
         }
 
         private void PickColorButton_Click(object sender, RoutedEventArgs e)
@@ -87,7 +93,6 @@ namespace MessageReceiver
                 SettingsStore.Current.BackgroundColorHex = $"#{dialog.Color.R:X2}{dialog.Color.G:X2}{dialog.Color.B:X2}";
             }
             UpdateBgColorPreview(SettingsStore.Current.BackgroundColorHex);
-            SaveStyle();
         }
 
         private void PickTextColorButton_Click(object sender, RoutedEventArgs e)
@@ -102,7 +107,12 @@ namespace MessageReceiver
                 SettingsStore.Current.TextColorHex = $"#{dialog.Color.R:X2}{dialog.Color.G:X2}{dialog.Color.B:X2}";
             }
             UpdateTextColorPreview(SettingsStore.Current.TextColorHex);
-            SaveStyle();
+        }
+
+        private void SaveSettingsButton_Click(object sender, RoutedEventArgs e)
+        {
+            SaveStyle(true);
+            MessageBox.Show("设置已保存。");
         }
 
         private void UpdateBgColorPreview(string text)
@@ -159,8 +169,8 @@ namespace MessageReceiver
 
         private void PreviewButton_Click(object sender, RoutedEventArgs e)
         {
-            SaveStyle();
-            new ToastWindow("这是接收端预览。\r\n长文字会自动换行显示。", SettingsStore.Current).ShowToast();
+            SaveStyle(false);
+            new ToastWindow("这是接收端预览。\r\n长文字会自动换行显示。", "本机预览", SettingsStore.Current).ShowToast();
         }
 
         private void StartButton_Click(object sender, RoutedEventArgs e)
@@ -176,10 +186,9 @@ namespace MessageReceiver
                 return;
             }
 
-            SaveStyle();
+            SaveStyle(false);
             SettingsStore.Current.TcpPort = port;
             SettingsStore.Current.DeviceName = DeviceNameTextBox.Text?.Trim() ?? Environment.MachineName;
-            SettingsStore.Save();
 
             try
             {
@@ -248,11 +257,31 @@ namespace MessageReceiver
             {
                 var msg = await reader.ReadToEndAsync();
                 if (string.IsNullOrWhiteSpace(msg)) return;
+                ParseIncomingPayload(msg, out var senderName, out var messageBody);
                 Dispatcher.Invoke(() =>
                 {
-                    new ToastWindow(msg, SettingsStore.Current).ShowToast();
+                    new ToastWindow(messageBody, senderName, SettingsStore.Current).ShowToast();
                 });
             }
+        }
+
+        private static void ParseIncomingPayload(string payload, out string senderName, out string messageBody)
+        {
+            senderName = string.Empty;
+            messageBody = payload ?? string.Empty;
+            if (string.IsNullOrEmpty(payload)) return;
+
+            // Backward compatible with old plain text payload.
+            if (!payload.StartsWith(MessageHeader + "\n")) return;
+
+            var firstNewline = payload.IndexOf('\n');
+            if (firstNewline < 0 || firstNewline + 1 >= payload.Length) return;
+            var secondNewline = payload.IndexOf('\n', firstNewline + 1);
+            if (secondNewline < 0) return;
+
+            senderName = payload.Substring(firstNewline + 1, secondNewline - firstNewline - 1).Trim();
+            messageBody = payload.Substring(secondNewline + 1);
+            if (string.IsNullOrWhiteSpace(messageBody)) messageBody = string.Empty;
         }
 
         protected override void OnClosed(EventArgs e)

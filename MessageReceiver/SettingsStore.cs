@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Text;
 using System.Xml.Serialization;
 
 namespace MessageReceiver
@@ -45,11 +46,18 @@ namespace MessageReceiver
             {
                 var dir = System.IO.Path.GetDirectoryName(PathFile);
                 if (!Directory.Exists(dir)) Directory.CreateDirectory(dir);
-                using (var fs = File.Create(PathFile))
+
+                // Serialize to memory first; write file only after successful serialization.
+                string xml;
+                var serializer = new XmlSerializer(typeof(ReceiverSettings));
+                using (var sw = new StringWriter())
                 {
-                    var serializer = new XmlSerializer(typeof(ReceiverSettings));
-                    serializer.Serialize(fs, Current);
+                    serializer.Serialize(sw, Current);
+                    xml = sw.ToString();
                 }
+
+                // StringWriter emits UTF-16 declaration; persist with matching encoding.
+                File.WriteAllText(PathFile, xml, Encoding.Unicode);
             }
             catch
             {

@@ -11,7 +11,13 @@
       <RowDefinition Height="Auto"/>
     </Grid.RowDefinitions>
 
-    <TextBlock Text="1）点击“发现接收端”进行匹配；2）勾选一个或多个接收端；3）输入消息并发送。" />
+    <StackPanel>
+      <TextBlock Text="1）点击“发现接收端”进行匹配；2）勾选一个或多个接收端；3）输入消息并发送。"/>
+      <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+        <TextBlock Text="发射端设备名称：" VerticalAlignment="Center"/>
+        <TextBox x:Name="SenderNameTextBox" Width="220" Margin="6,0,0,0"/>
+      </StackPanel>
+    </StackPanel>
 
     <GroupBox Grid.Row="1" Header="已发现接收端（可多选）" Margin="0,8,0,8">
       <DataGrid x:Name="ReceiversGrid" AutoGenerateColumns="False" CanUserAddRows="False" Margin="8">

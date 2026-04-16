@@ -10,11 +10,16 @@ namespace MessageReceiver
         private readonly DispatcherTimer _timer;
         private readonly ReceiverSettings _settings;
 
-        public ToastWindow(string message, ReceiverSettings settings)
+        public ToastWindow(string message, string senderName, ReceiverSettings settings)
         {
             InitializeComponent();
             _settings = settings ?? new ReceiverSettings();
             MessageTextBlock.Text = message ?? "";
+            if (!string.IsNullOrWhiteSpace(senderName))
+            {
+                SourceTextBlock.Text = $"来自：{senderName}";
+                SourceTextBlock.Visibility = Visibility.Visible;
+            }
             ApplyStyle();
 
             _timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(Math.Max(1, _settings.DurationSeconds)) };
@@ -34,6 +39,7 @@ namespace MessageReceiver
             var textA = (byte)Math.Round(255 * Clamp01(_settings.TextOpacity));
             var textColor = ParseColor(_settings.TextColorHex);
             MessageTextBlock.Foreground = new SolidColorBrush(Color.FromArgb(textA, textColor.R, textColor.G, textColor.B));
+            SourceTextBlock.Foreground = new SolidColorBrush(Color.FromArgb(textA, textColor.R, textColor.G, textColor.B));
         }
 
         public void ShowToast()
