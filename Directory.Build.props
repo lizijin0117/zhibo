@@ -1,0 +1,11 @@
+<Project>
+  <PropertyGroup>
+    <!-- Cloud agents build on Linux. This lets the Windows desktop targeting
+         packs restore and compile here; the apps still run on Windows. -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <SupportedOSPlatformVersion>7.0</SupportedOSPlatformVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+  </PropertyGroup>
+</Project>
