@@ -1,7 +1,9 @@
 using System.Reflection;
 using System.Runtime.InteropServices;
+using System.Runtime.Versioning;
 using System.Windows;
 
+[assembly: SupportedOSPlatform("windows")]
 [assembly: AssemblyTitle("MessageReceiver")]
 [assembly: AssemblyDescription("Popup receiver app")]
 [assembly: AssemblyConfiguration("")]
